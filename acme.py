@@ -591,44 +591,56 @@ class BrowserTab(Gtk.VBox):
         print("Printing...")
         self.on_print_clicked()
 
-    # def on_context_menu(self, web_view, context_menu, hit_test_result, event):
-    #     '''Add a print item to the context menu.'''
-    #     item = wk.ContextMenuItem.new_from_gaction(
-    #         self.print_action,
-    #         "Print Page",
-    #         None
-    #     )
-    #     context_menu.append(item)
-    #     return False
+    # changed on 11/22/26
+    def on_context_menu(self, web_view, context_menu, event, hit_test_result):
+        link_uri = None
 
-    def on_context_menu(self, web_view, context_menu, hit_test_result, event):
-        # Replace "Open Link in New Window" with a custom action that opens in a new tab
-        items = context_menu.get_items()
-        for item in list(items):  # work on a copy
-            if item.get_action() == wk.ContextMenuAction.OPEN_LINK_IN_NEW_WINDOW:
+        if (
+            hit_test_result is not None
+            and hit_test_result.context_is_link()
+        ):
+            link_uri = hit_test_result.get_link_uri()
+
+        for item in list(context_menu.get_items()):
+            stock_action = item.get_stock_action()
+
+            if stock_action == wk.ContextMenuAction.OPEN_LINK_IN_NEW_WINDOW:
                 context_menu.remove(item)
-                if hit_test_result and hit_test_result.context_is_link():
-                    link_uri = hit_test_result.get_link_uri()
-                    action = Gio.SimpleAction.new("open-link-new-tab", None)
+
+                if link_uri:
+                    # Keep the action alive beyond this function call.
+                    action = Gio.SimpleAction.new(
+                        "open-link-new-tab",
+                        None
+                    )
+
                     action.connect(
                         "activate",
-                        lambda a, p, uri=link_uri: self.browser.open_new_tab(None, uri)
+                        lambda action, parameter, uri=link_uri:
+                            self.browser.open_new_tab(None, uri)
                     )
+
+                    # Store a reference on self.
+                    self._context_menu_new_tab_action = action
+
                     new_item = wk.ContextMenuItem.new_from_gaction(
                         action,
                         "Open Link in New Tab",
                         None
                     )
-                    context_menu.append(new_item)
-                # else: no link, so simply remove the item
-        # Add print item as before
-        item = wk.ContextMenuItem.new_from_gaction(
+
+                    context_menu.prepend(new_item)
+
+
+        print_item = wk.ContextMenuItem.new_from_gaction(
             self.print_action,
             "Print Page",
             None
         )
-        context_menu.append(item)
+        context_menu.append(print_item)
+
         return False
+
 
     def stop_media(self):
         """Pause and release HTML5 audio/video before closing the tab."""
