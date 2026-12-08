@@ -1,6 +1,8 @@
 # Internet Browser for Linux
 
-**Acme** is an Internet browser developed in Python. The engin is WebKitGtk.
+### Technical Reference
+
+**Acme** is an Internet browser developed in Python. The engine is WebKitGtk.
 
 Is it secure?
     It is as secure as the sites you direct it too. There are no hidden adgendas built into the browser.
@@ -21,7 +23,7 @@ My first Internet home was called "Roadrunner". With that in mind, I named this 
         window geometry
         agressive ad blocking
         downloads (with right-click link)
-        standard streaming media like Youtube, Audio files, ...
+        standard streaming video media like Youtube, Audio files, ...
         
 ### Does not implement:
 
@@ -114,6 +116,12 @@ Running on Windows WSL can be tricky, but this is what worked well for me.
         
 4. Then create a shorcut on your desktop that will execute the cmd file in 3
     which will run the a bash file you created in 2 which will run acme.py.
+
+---
+
+![Pic](images/AcmePIC1.png "Acme buttons")
+
+![Pic](images/acme_buttons.jpeg "Acme buttons")
 
 ---
 

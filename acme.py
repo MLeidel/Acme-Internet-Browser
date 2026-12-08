@@ -1128,7 +1128,8 @@ class Browser(Gtk.Window):
             self.raise_find_dialog(None)
             return True
 
-        if ctrl and shift and event.keyval == Gdk.KEY_H:
+        # Open Histiry
+        if ctrl and event.keyval == Gdk.KEY_h:
             self.open_persist_history_dialog()
             return True
 
