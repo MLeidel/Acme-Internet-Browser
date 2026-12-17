@@ -23,13 +23,14 @@ My first Internet home was called "Roadrunner". With that in mind, I named this 
         window geometry
         agressive ad blocking
         downloads (with right-click link)
-        standard streaming video media like Youtube, Audio files, ...
+        standard video media like Youtube, Audio files, ...
         
 ### Does not implement:
 
         extentions
         password manager or form data
         proprietary streaming like Prime Video, HBO, ...
+            Acme is missing the DRM components you get with browsers like Chrome and Firefox.
         
 ## files
 

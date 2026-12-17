@@ -40,7 +40,8 @@ from gi.repository import Gtk, WebKit2 as wk, Gdk, Pango, Gio, GLib
 
 # ------------------------------ Configuration ------------------------------
 # Default settings in case config files are missing or incomplete
-DEFAULT_HOMEPAGE = "https://duckduckgo.com"
+dft_home = "file://" + os.path.join(script_dir, "images/wcoyote.jpg")
+DEFAULT_HOMEPAGE = dft_home
 DEFAULT_SEARCH = "https://duckduckgo.com/?q="
 DEFAULT_HISTLIMIT = 100
 DEFAULT_GOTAB = "yes"
@@ -49,6 +50,7 @@ DEFAULT_FONT_SIZE = 14
 DEFAULT_MONO_FONT = "Monospace"
 DEFAULT_MONO_SIZE = 14
 DEFAULT_BKMARK_PATH = "bkmarks.txt"
+DEFAULT_ZOOM = "0.0"
 DEFAULT_ALT1 = ""
 DEFAULT_ALT2 = ""
 DEFAULT_ALT3 = ""
@@ -66,6 +68,7 @@ def load_config():
         "monfont": DEFAULT_MONO_FONT,
         "monsize": DEFAULT_MONO_SIZE,
         "bkmpath": DEFAULT_BKMARK_PATH,
+        "zoomin": DEFAULT_ZOOM,
         "1": DEFAULT_ALT1,
         "2": DEFAULT_ALT2,
         "3": DEFAULT_ALT3,
@@ -75,10 +78,13 @@ def load_config():
 
     # Load neo.dat (settings)
     neo_path = os.path.join(script_dir, "neo.dat")
+    dft_home = "file://" + os.path.join(script_dir, "images/wcoyote.jpg")
     try:
         with open(neo_path, "r", encoding="utf-8") as f:
             lines = [line.strip() for line in f.readlines()]
         if len(lines) >= 13:
+            if not lines[0].startswith("http"):
+                lines[0] = dft_home
             settings = {
                 "homepage": lines[0],
                 "searchen": lines[1],
@@ -89,10 +95,11 @@ def load_config():
                 "monfont": lines[6],
                 "monsize": lines[7],
                 "bkmpath": lines[8],
-                "1": lines[9],
-                "2": lines[10],
-                "3": lines[11],
-                "4": lines[12],
+                "zoomin": lines[9],
+                "1": lines[10],
+                "2": lines[11],
+                "3": lines[12],
+                "4": lines[13],
             }
     except Exception as e:
         print(f"Warning: Could not load {neo_path}: {e}")
@@ -308,42 +315,70 @@ class BrowserTab(Gtk.VBox):
         self.web_view.connect("context-menu", self.on_context_menu)
 
         # Toolbar buttons
-        self.button_back = Gtk.ToolButton(stock_id=Gtk.STOCK_GO_BACK)
-        self.button_close_tab = Gtk.ToolButton(stock_id=Gtk.STOCK_CLOSE)
-        self.button_close_tab.set_tooltip_text("Close Tab (Esc)")
-        self.button_forward = Gtk.ToolButton(stock_id=Gtk.STOCK_GO_FORWARD)
-        self.button_refresh = Gtk.ToolButton(stock_id=Gtk.STOCK_REFRESH)
-        self.button_home = Gtk.ToolButton(stock_id=Gtk.STOCK_HOME)
-        self.button_new_tab = Gtk.ToolButton(stock_id=Gtk.STOCK_ADD)
-        self.button_new_tab.set_tooltip_text("New Tab (Homepage)")
 
+        # previous tab
+        self.button_prev_tab = Gtk.ToolButton()
+        self.button_prev_tab.set_icon_name("go-previous-symbolic")
+        self.button_prev_tab.set_tooltip_text("previous tab")
+        self.button_prev_tab.connect("clicked", lambda x: self.web_view.go_back())
+
+        # close current tab
+        self.button_close_tab = Gtk.ToolButton()
+        self.button_close_tab.set_icon_name("window-close-symbolic")
+        self.button_close_tab.set_tooltip_text("Close Tab (Esc)")
+        self.button_close_tab.connect("clicked", self.browser.close_current_tab)
+
+        # next tab
+        self.button_forward = Gtk.ToolButton()
+        self.button_forward.set_icon_name("go-next-symbolic")
+        self.button_forward.set_tooltip_text("next tab")
+        self.button_forward.connect("clicked", lambda x: self.web_view.go_forward())
+
+        # refresh
+        self.button_refresh = Gtk.ToolButton()
+        self.button_refresh.set_icon_name("view-refresh-symbolic")
+        self.button_refresh.set_tooltip_text("refresh page")
+        self.button_refresh.connect("clicked", lambda x: self.web_view.reload())
+
+        # go home page
+        self.button_home = Gtk.ToolButton()
+        self.button_home.set_icon_name("go-home-symbolic")
+        self.button_home.set_tooltip_text("go home page")
+        self.button_home.connect("clicked", lambda x: self.web_view.load_uri(current_settings['homepage']))
+
+        # new tab (home)
+        self.button_new_tab = Gtk.ToolButton()
+        self.button_new_tab.set_icon_name("list-add-symbolic")
+        self.button_new_tab.set_tooltip_text("New Tab (Homepage)")
+        self.button_new_tab.connect("clicked", self.browser.open_new_tab)
+
+        # address bar
         self.address_bar = Gtk.Entry()
         self.address_bar.connect("activate", self.load_page)
         self.address_bar.connect("key-press-event", self.on_address_key_press)
 
+        # add bookmark
         self.button_bookmarx = Gtk.ToolButton()
         self.button_bookmarx.set_icon_name("bookmark-new-symbolic")
         self.button_bookmarx.set_tooltip_text("Bookmarks")
         self.button_bookmarx.connect("clicked", self.browser.save_active_tab_info)
 
-        self.button_find = Gtk.ToolButton(stock_id=Gtk.STOCK_FIND)
+        # find text
+        self.button_find = Gtk.ToolButton()
+        self.button_find.set_icon_name("edit-find-symbolic")
         self.button_find.set_tooltip_text("Find Ctrl+F")
         self.button_find.connect("clicked", self.browser.raise_find_dialog)
 
-        self.button_printer = Gtk.ToolButton(stock_id=Gtk.STOCK_PRINT)
+        # print page
+        self.button_printer = Gtk.ToolButton()
+        self.button_printer.set_icon_name("printer-symbolic")
         self.button_printer.set_tooltip_text("Print")
         self.button_printer.connect("clicked", self.browser.on_print_clicked)
 
-        self.button_back.connect("clicked", lambda x: self.web_view.go_back())
-        self.button_close_tab.connect("clicked", self.browser.close_current_tab)
-        self.button_forward.connect("clicked", lambda x: self.web_view.go_forward())
-        self.button_refresh.connect("clicked", lambda x: self.web_view.reload())
-        self.button_home.connect("clicked", lambda x: self.web_view.load_uri(current_settings['homepage']))
-        self.button_new_tab.connect("clicked", self.browser.open_new_tab)
 
         # URL bar layout
         url_box = Gtk.HBox()
-        url_box.pack_start(self.button_back, False, False, 0)
+        url_box.pack_start(self.button_prev_tab, False, False, 0)
         url_box.pack_start(self.button_close_tab, False, False, 0)
         url_box.pack_start(self.button_forward, False, False, 0)
         url_box.pack_start(self.button_refresh, False, False, 0)
@@ -390,7 +425,34 @@ class BrowserTab(Gtk.VBox):
 
         GLib.idle_add(self.web_view.grab_focus)
 
+        # initial zoom in settings
+        # possitive values increase zoom by percentage of default
+        # Example: 20 means page is zoomed 20%
+        zm = float(current_settings["zoomin"]) / 100
+        self._set_zoom(getattr(self, "_zoom", 1.0) + zm)
+
     # ------------------- Helper methods -------------------
+
+    # Zoom methods
+
+    def zoom_in(self):
+        self._set_zoom(getattr(self, "_zoom", 1.0) + 0.1)
+
+    def zoom_out(self):
+        self._set_zoom(getattr(self, "_zoom", 1.0) - 0.1)
+
+    def zoom_reset(self):
+        self._set_zoom(1.0)
+
+    def _set_zoom(self, level):
+        level = max(0.25, min(5.0, round(level, 2)))
+        self._zoom = level
+        # Triggers immediate re-layout — no reload needed
+        self.web_view.set_zoom_level(level)
+        if self.browser:
+            self.browser.set_status(f"Zoom: {int(level * 100)}%")
+
+
     def open_devtools(self):
         '''Show developer tools for this tab.'''
         try:
@@ -577,9 +639,9 @@ class BrowserTab(Gtk.VBox):
         print_op = wk.PrintOperation.new(self.web_view)
         print_op.connect('finished', lambda op: print("Print finished"))
         result = print_op.run_dialog()
-        if result == wk.PrintOperationResult.ERROR:
-            print("Print error occurred")
-        elif result == wk.PrintOperationResult.CANCELLED:
+        # if result == wk.PrintOperationResult.ERROR:
+        #     print("Print error occurred")
+        if result == wk.PrintOperationResponse.CANCEL:
             print("Print cancelled")
         else:
             print("Print applied")
@@ -1109,7 +1171,8 @@ class Browser(Gtk.Window):
             self.open_devtools_for_current_tab()
             return True
 
-        if event.keyval == Gdk.KEY_Escape:
+        if (event.keyval == Gdk.KEY_Escape) or (ctrl and event.keyval == Gdk.KEY_w):
+            # Close Current Tab
             # If find bar is open, close it first
             current_page = self.notebook.get_current_page()
             if 0 <= current_page < len(self.tabs):
@@ -1124,9 +1187,33 @@ class Browser(Gtk.Window):
             Gtk.main_quit()
             return True
 
-        if ctrl and event.keyval == Gdk.KEY_f:
+        if ctrl and event.keyval == Gdk.KEY_f:  # Open Find
             self.raise_find_dialog(None)
             return True
+
+        if ctrl and event.keyval == Gdk.KEY_n:  # Open New Tab
+            self.open_new_tab(None, None)
+            return True
+
+
+        if ctrl:    # Zoom events
+            # Ctrl+= / Ctrl++ / Ctrl+Numpad+
+            if event.keyval in (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_KP_Add):
+                tab = self.get_current_tab()
+                if tab: tab.zoom_in()
+                return True
+
+            # Ctrl+-
+            if event.keyval in (Gdk.KEY_minus, Gdk.KEY_underscore, Gdk.KEY_KP_Subtract):
+                tab = self.get_current_tab()
+                if tab: tab.zoom_out()
+                return True
+
+            # Ctrl+0 resets
+            if event.keyval == Gdk.KEY_0:
+                tab = self.get_current_tab()
+                if tab: tab.zoom_reset()
+                return True
 
         # Open Histiry
         if ctrl and event.keyval == Gdk.KEY_h:
@@ -1617,6 +1704,7 @@ class SettingsDialog(Gtk.Dialog):
             ("monfont", "Monospace Font"),
             ("monsize", "Monospace Font Size"),
             ("bkmpath", "Bookmarks Path"),
+            ("zoomin", "Zoom In %"),
             ("1", "Alt-1 Snippet"),
             ("2", "Alt-2 Snippet"),
             ("3", "Alt-3 Snippet"),
@@ -1657,6 +1745,7 @@ def save_settings_to_file(settings, filename="neo.dat"):
         settings["monfont"],
         str(settings["monsize"]),
         settings["bkmpath"],
+        settings["zoomin"],
         settings["1"],
         settings["2"],
         settings["3"],
