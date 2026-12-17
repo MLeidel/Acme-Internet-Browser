@@ -90,12 +90,27 @@ Acme has only 12 settings you can change:
 7. Default browser monospace font family name
 8. Default browser monospace font size
 9. Book marks path
-10. Alt-1
-11. Alt-2
-12. Alt-3
-13. Alt-4
+10. zoom percentage 0-100
+11. Alt-1
+12. Alt-2
+13. Alt-3
+14. Alt-4
     
 Alt-1 through 4 can be any kind of text you with to insert into an HTML input text field.  
+
+## Keyboard
+
+
+| keys      | action |
+| :---     | :--- |
+| ctrl-Q | quit |
+| ctrl-W | close tab |       
+| ESC | close tab
+| ctrl-N | new tab |
+| ctrl-F | find text |
+| ctrl-H | history |
+| shift-ctrl-I | developer tools |
+
 
 ## Running on Windows WSL
 
