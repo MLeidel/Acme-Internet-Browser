@@ -1382,12 +1382,12 @@ class Browser(Gtk.Window):
 
     def display_cookies(self, cookies):
         dialog = Gtk.Dialog(title="Cookies", parent=self)
-        dialog.set_default_size(600, 400)
+        dialog.set_default_size(800, 600)
 
         scrolled = Gtk.ScrolledWindow()
         liststore = Gtk.ListStore(str, str, str, str)
         treeview = Gtk.TreeView(model=liststore)
-
+        treeview.set_margin_bottom(12)
         selection = treeview.get_selection()
         selection.set_mode(Gtk.SelectionMode.MULTIPLE)
 
@@ -1395,6 +1395,11 @@ class Browser(Gtk.Window):
             renderer = Gtk.CellRendererText()
             column = Gtk.TreeViewColumn(title, renderer, text=i)
             treeview.append_column(column)
+
+        cookies = sorted(
+            cookies,
+            key=lambda c: ((c[0] or "").casefold(), (c[1] or "").casefold())
+        )
 
         for cookie in cookies:
             liststore.append(cookie)
@@ -1576,7 +1581,7 @@ class Browser(Gtk.Window):
 class DialogWindow(Gtk.Window):
     def __init__(self, input_file, win_title, on_select_url=None):
         super().__init__(title=win_title)
-        self.set_default_size(600, 500)
+        self.set_default_size(800, 600)
 
         self.input_file = input_file
         self.on_select_url = on_select_url
@@ -1724,7 +1729,7 @@ class SettingsDialog(Gtk.Dialog):
             grid.attach(entry, 1, row, 1, 1)
             self.entries[key] = entry
 
-        self.set_default_size(600, 300)
+        self.set_default_size(500, 600)
         self.show_all()
 
     def get_settings(self):

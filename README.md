@@ -59,10 +59,9 @@ listcook.py
         prints out a list of unique active cookie host names  
         to help you manage the goodcookie.txt file
 
-clear_cache.py
+ddoop.py
 
-        REMOVE ALL persistent cache data for acme.py, acme.pyc  
-        usually found in user's .cache directory
+        utility to remove duplicate lines in a text file
         
 browser_history.txt
 
@@ -79,7 +78,7 @@ sudo apt install gstreamer1.0-plugins-ugly gstreamer1.0-libav
 
 ## A note about settings
 
-Acme has only 12 settings you can change:
+Acme has 14 settings you can change:
     
 1. Your homepage URL (you have to pick one, the browser doesn't have one)
 2. The search engine with query string of your choice
