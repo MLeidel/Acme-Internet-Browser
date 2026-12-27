@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# to view actual WebKit2 version in uses:
+#   apt-cache policy libwebkit2gtk-4.1-0
+
 import os
 #   Safe environment flags to prevent GTK driver crashes
 #   Were conflicting with certain settings causing video to not work
@@ -32,11 +35,13 @@ script_dir = os.path.dirname(os.path.abspath(__file__))
 
 gi.require_version('Gdk', '3.0')
 gi.require_version("Gtk", "3.0")
-gi.require_version("WebKit2", "4.1")
+gi.require_version("WebKit2", "4.1") # 2.54.5-1~deb13u1
 from gi.repository import Gtk, WebKit2 as wk, Gdk, Pango, Gio, GLib
 # Debian test environment
-# webkit2gtk-driver/stable-security 2.52.6-1~deb13u1 all
-# webkitgtk-webdriver/stable-security 2.52.6-1~deb13u1 amd64
+# webkit2gtk-driver/stable-security 2.54.5-1~deb13u1 all
+# webkitgtk-webdriver/stable-security 2.54.5-1~deb13u1 amd64
+
+
 
 # ------------------------------ Configuration ------------------------------
 # Default settings in case config files are missing or incomplete
@@ -1729,7 +1734,7 @@ class SettingsDialog(Gtk.Dialog):
             grid.attach(entry, 1, row, 1, 1)
             self.entries[key] = entry
 
-        self.set_default_size(500, 600)
+        self.set_default_size(500,650)
         self.show_all()
 
     def get_settings(self):

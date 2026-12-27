@@ -4,11 +4,9 @@
 
 **Acme** is an Internet browser developed in Python. The engine is WebKitGtk.
 
-Is it secure?
-    It is as secure as the sites you direct it too. There are no hidden adgendas built into the browser.
-    Acme is just python code that you can look at and change.
+The python code is free and open source.
+It is as secure as the sites you direct it too. 
 
-My first Internet home was called "Roadrunner". With that in mind, I named this browser "Acme" :)
 
 ## Features
 
@@ -28,9 +26,9 @@ My first Internet home was called "Roadrunner". With that in mind, I named this 
 ### Does not implement:
 
         extentions
-        password manager or form data
-        proprietary streaming like Prime Video, HBO, ...
-            Acme is missing the DRM components you get with browsers like Chrome and Firefox.
+        password manager and form data
+        proprietary streaming like Netflix, HBO, ...
+            Acme does not have the DRM components you get with browsers like Chrome and Firefox.
         
 ## files
 
@@ -59,10 +57,6 @@ listcook.py
         prints out a list of unique active cookie host names  
         to help you manage the goodcookie.txt file
 
-ddoop.py
-
-        utility to remove duplicate lines in a text file
-        
 browser_history.txt
 
         persistent history limited to N recent URLs
@@ -109,6 +103,8 @@ Alt-1 through 4 can be any kind of text you with to insert into an HTML input te
 | ctrl-F | find text |
 | ctrl-H | history |
 | shift-ctrl-I | developer tools |
+| ctrl- + | scale up |
+| ctrl- - | scale down |
 
 
 ## Running on Windows WSL
