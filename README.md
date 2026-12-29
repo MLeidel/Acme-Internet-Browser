@@ -61,7 +61,11 @@ browser_history.txt
 
         persistent history limited to N recent URLs
 
-## Installation
+---
+
+## Sorce Code Installation
+
+Your system will require these files:
 
 ```bash
 sudo apt update
@@ -69,6 +73,19 @@ sudo apt install python3-gi python3-gi-cairo libgirepository1.0-dev gir1.2-gtk-3
 sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad 
 sudo apt install gstreamer1.0-plugins-ugly gstreamer1.0-libav
 ```
+
+## Binary Installation
+
+[Download Acme.zip](https://michaelleidel.net/acme/Acme.zip "Download Acme Binary")
+
+Expand the zip file and
+
+        cd acme
+        ./acme
+    
+Run python3 lsetupy.py to create a desktop launcher.
+
+---
 
 ## A note about settings
 
@@ -91,8 +108,8 @@ Acme has 14 settings you can change:
     
 Alt-1 through 4 can be any kind of text you with to insert into an HTML input text field.  
 
-## Keyboard
 
+## Keyboard
 
 | keys      | action |
 | :---     | :--- |
@@ -109,24 +126,25 @@ Alt-1 through 4 can be any kind of text you with to insert into an HTML input te
 
 ## Running on Windows WSL
 
-Running on Windows WSL can be tricky, but this is what worked well for me.
+Running on Windows WSL can be tricky, but this is what worked well for me.  
+This example assumes you expanded the Acme.zip (acme binary) file in your C: directory.
 
 1. Make sure WSL is activated and you can get to the Linux shell (any distro is fine)
-2. In the root of your user directory create a bash file with this:
+2. In the root of your Linux user directory create a bash file (runacme.sh) with this:
     
         #!/usr/bin/bash
         
-        cd /mnt/c/Acme
+        cd /mnt/c/acme
         export GTK_THEME=Adwaita:dark
         export GTK_APPLICATION_PREFER_DARK_THEME=1
-        ./amce.py
+        ./amce
               
-3. In your Windows user directory create this command file:
+3. In your Windows user directory create this command (acme.cmd) file:
         
-        wsl.exe --cd ~ -- bash -l -c "./bashfilefrom#2.sh"
+        wsl.exe --cd ~ -- bash -l -c "./runacme.sh"
         
-4. Then create a shorcut on your desktop that will execute the cmd file in 3
-    which will run the a bash file you created in 2 which will run acme.py.
+4. Then create a shorcut on your desktop that will execute the acme.cmd file in 3
+    which will run the a bash file you created in 2 which will run acme in WSL.
 
 ---
 
